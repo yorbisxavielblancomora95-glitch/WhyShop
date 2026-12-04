@@ -1,14 +1,14 @@
-using System;
 using System.Linq;
 
 namespace WhyShop.Pagos
 {
-    public class PagoTarjeta : IEstrategiaPago
+    public class PagoTarjeta : EstrategiaPagoBase
     {
         private readonly string _numeroTarjeta;
         private readonly string _titular;
 
-        public string NombreMetodo => "Tarjeta de Crédito/Débito";
+        public override string NombreMetodo => "Tarjeta de Crédito/Débito";
+        protected override string PrefijoCodigo => "TARJ";
 
         public PagoTarjeta(string numeroTarjeta, string titular)
         {
@@ -16,20 +16,26 @@ namespace WhyShop.Pagos
             _titular = titular;
         }
 
-        public ResultadoPago ProcesarPago(decimal monto)
+        protected override string? ValidarDatosEspecificos()
         {
-            if (monto <= 0)
+            if (!EsNumeroTarjetaValido(_numeroTarjeta))
             {
-                return new ResultadoPago(false, "Error: El monto a pagar debe ser mayor a cero.", monto);
+                return "Alerta: Número de tarjeta inválido. Debe contener exactamente 16 dígitos.";
             }
 
-            if (string.IsNullOrWhiteSpace(_numeroTarjeta) || _numeroTarjeta.Length != 16 || !_numeroTarjeta.All(char.IsDigit))
-            {
-                return new ResultadoPago(false, "Alerta: Número de tarjeta inválido. Debe contener exactamente 16 dígitos.", monto);
-            }
+            return null;
+        }
 
-            string codigo = $"TARJ-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            return new ResultadoPago(true, $"Pago aprobado para {_titular} con {NombreMetodo}.", monto, codigo);
+        protected override string ObtenerMensajeAprobacion()
+        {
+            return $"Pago aprobado para {_titular} con {NombreMetodo}.";
+        }
+
+        private static bool EsNumeroTarjetaValido(string numero)
+        {
+            return !string.IsNullOrWhiteSpace(numero)
+                && numero.Length == 16
+                && numero.All(char.IsDigit);
         }
     }
 }

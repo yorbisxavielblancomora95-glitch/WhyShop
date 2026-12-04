@@ -5,7 +5,6 @@ namespace WhyShop.Tests
 {
     public class PagosTests
     {
-        // CP-01: Unitaria - Escenario correcto con tarjeta
         [Fact]
         public void PagoTarjeta_DatosValidos_DebeAprobarPago()
         {
@@ -17,7 +16,7 @@ namespace WhyShop.Tests
             Assert.Equal(1500.00m, resultado.Monto);
         }
 
-        // CP-02: Unitaria - Dato invalido (tarjeta con letras) -> Detecta el defecto
+       
         [Fact]
         public void PagoTarjeta_ConLetras_DebeRechazarPago()
         {
@@ -28,7 +27,6 @@ namespace WhyShop.Tests
             Assert.Equal(string.Empty, resultado.CodigoTransaccion);
         }
 
-        // CP-03: Unitaria - Caso limite (monto en cero)
         [Fact]
         public void PagoTarjeta_MontoCero_DebeRechazarPago()
         {
@@ -39,7 +37,7 @@ namespace WhyShop.Tests
             Assert.Contains("mayor a cero", resultado.Mensaje);
         }
 
-        // CP-04: Unitaria - Escenario correcto con transferencia
+       
         [Fact]
         public void PagoTransferencia_DatosValidos_DebeAprobarPago()
         {
@@ -50,7 +48,7 @@ namespace WhyShop.Tests
             Assert.StartsWith("TRANS-", resultado.CodigoTransaccion);
         }
 
-        // CP-05: Integracion - ProcesadorPagos cambiando de estrategia en ejecucion
+      
         [Fact]
         public void ProcesadorPagos_CambioDeEstrategia_DebeProcesarAmbosMetodos()
         {
@@ -64,6 +62,28 @@ namespace WhyShop.Tests
             Assert.StartsWith("TARJ-", resTarjeta.CodigoTransaccion);
             Assert.True(resTransferencia.Exitoso);
             Assert.StartsWith("TRANS-", resTransferencia.CodigoTransaccion);
+        }
+
+        
+        [Fact]
+        public void PagoTransferencia_CuentaInvalida_DebeRechazarPago()
+        {
+            var estrategia = new PagoTransferencia("123", "Banreservas");
+            var resultado = estrategia.ProcesarPago(1200.00m);
+
+            Assert.False(resultado.Exitoso);
+            Assert.Equal(string.Empty, resultado.CodigoTransaccion);
+        }
+
+      
+        [Fact]
+        public void PagoTransferencia_MontoCero_DebeRechazarPago()
+        {
+            var estrategia = new PagoTransferencia("00123456789", "Banreservas");
+            var resultado = estrategia.ProcesarPago(0m);
+
+            Assert.False(resultado.Exitoso);
+            Assert.Contains("mayor a cero", resultado.Mensaje);
         }
     }
 }

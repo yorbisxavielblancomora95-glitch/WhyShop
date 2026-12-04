@@ -1,13 +1,12 @@
-using System;
-
 namespace WhyShop.Pagos
 {
-    public class PagoTransferencia : IEstrategiaPago
+    public class PagoTransferencia : EstrategiaPagoBase
     {
         private readonly string _numeroCuenta;
         private readonly string _banco;
 
-        public string NombreMetodo => "Transferencia Bancaria";
+        public override string NombreMetodo => "Transferencia Bancaria";
+        protected override string PrefijoCodigo => "TRANS";
 
         public PagoTransferencia(string numeroCuenta, string banco)
         {
@@ -15,20 +14,19 @@ namespace WhyShop.Pagos
             _banco = banco;
         }
 
-        public ResultadoPago ProcesarPago(decimal monto)
+        protected override string? ValidarDatosEspecificos()
         {
-            if (monto <= 0)
+            if (string.IsNullOrWhiteSpace(_numeroCuenta) || _numeroCuenta.Length < 8)
             {
-                return new ResultadoPago(false, "Error: El monto de la transferencia debe ser mayor a cero.", monto);
+                return "Alerta: Número de cuenta inválido. Verifica los datos bancarios.";
             }
 
-            if (string.IsNullOrWhiteSpace(_numeroCuenta))
-            {
-                return new ResultadoPago(false, "Alerta: Debe indicar un número de cuenta válido.", monto);
-            }
+            return null;
+        }
 
-            string codigo = $"TRANS-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            return new ResultadoPago(true, $"Transferencia validada desde {_banco}.", monto, codigo);
+        protected override string ObtenerMensajeAprobacion()
+        {
+            return $"Transferencia aprobada desde {_banco} con {NombreMetodo}.";
         }
     }
 }
