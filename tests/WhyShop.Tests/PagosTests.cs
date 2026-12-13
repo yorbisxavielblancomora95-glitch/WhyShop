@@ -85,5 +85,16 @@ namespace WhyShop.Tests
             Assert.False(resultado.Exitoso);
             Assert.Contains("mayor a cero", resultado.Mensaje);
         }
+
+        // Pago en efectivo con monto valido (Validacion CI)
+        [Fact]
+        public void PagoEfectivo_DatosValidos_DebeAprobarPago()
+        {
+            var estrategia = new PagoEfectivo(1000.00m);
+            var resultado = estrategia.ProcesarPago(850.00m);
+
+            Assert.True(resultado.Exitoso);
+            Assert.StartsWith("EFEC-", resultado.CodigoTransaccion);
+        }
     }
 }

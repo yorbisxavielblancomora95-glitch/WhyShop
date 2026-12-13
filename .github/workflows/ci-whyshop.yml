@@ -1,0 +1,36 @@
+name: CI WhyShop - Validacion del Modulo de Pagos
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Obtener codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar entorno .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 3. Restaurar dependencias
+        run: dotnet restore tests/WhyShop.Tests/WhyShop.Tests.csproj
+
+      - name: 4. Compilar proyecto en modo Release
+        run: dotnet build tests/WhyShop.Tests/WhyShop.Tests.csproj --no-restore --configuration Release
+
+      - name: 5. Ejecutar pruebas automatizadas y cobertura
+        run: dotnet test tests/WhyShop.Tests/WhyShop.Tests.csproj --no-build --configuration Release --verbosity normal --collect:"XPlat Code Coverage" --logger "trx;LogFileName=resultados-pruebas.trx"
+
+      - name: 6. Publicar artefactos de resultados
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-pruebas-whyshop
+          path: tests/WhyShop.Tests/TestResults/
